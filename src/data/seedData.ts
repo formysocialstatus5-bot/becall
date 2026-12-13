@@ -1,0 +1,388 @@
+import type {
+  OperatorProfile,
+  Order,
+  ProblemChatMessage,
+  StatusNotification,
+} from '../types/becall';
+import {
+  DEFAULT_COMPANY,
+  DEFAULT_PRODUCT,
+  DEFAULT_QUANTITY,
+  DEFAULT_SPECIALIST,
+  DEFAULT_UNIT_PRICE,
+  formatDateDDMMYYYY,
+  getCurrentSalesWeekBounds,
+} from '../utils/calculations';
+
+const OPERATOR_NAMES = [
+  'Sardor Sobirov',
+  'Azizbek Karimov',
+  'Dilshod Tursunov',
+  'Madina Alimova',
+  'Jasur Rakhimov',
+  'Shahnoza Yusupova',
+  'Bekzod Toshmatov',
+  'Zarina Qodirova',
+  'Umidjon Nazarov',
+  'Nigora Ergasheva',
+  'Farrux Islomov',
+  'Sevara Abdullaeva',
+  'Otabek Mirzaev',
+  'Kamola Rustamova',
+  'Shoxrux Olimov',
+  'Gulnoza Hamroeva',
+  'Dostonbek Saidov',
+  'Nilufar Mahmudova',
+  'Bobur Xolmatov',
+  'Mohira Juraeva',
+];
+
+export function createSeedData(now: Date = new Date()): {
+  operators: OperatorProfile[];
+  orders: Order[];
+  notifications: StatusNotification[];
+  chatMessages: ProblemChatMessage[];
+} {
+  const { weekKey } = getCurrentSalesWeekBounds(now);
+  const deliveryToday = formatDateDDMMYYYY(now);
+  const isoNow = now.toISOString();
+
+  // Sample orders for the current week across several operators
+  const orders: Order[] = [
+    {
+      id: 'ord_seed_1',
+      operatorId: 'op_1',
+      operatorUid: 'demo_op_1',
+      operatorName: 'Sardor Sobirov',
+      company: DEFAULT_COMPANY,
+      product: DEFAULT_PRODUCT,
+      specialist: DEFAULT_SPECIALIST,
+      clientName: 'Достов Елбек',
+      phone: '914673441',
+      region: 'Qashqadaryo',
+      district: 'Kitob',
+      landmark: '56 maktab',
+      quantity: DEFAULT_QUANTITY,
+      unitPrice: DEFAULT_UNIT_PRICE,
+      totalAmount: DEFAULT_UNIT_PRICE,
+      deliveryDate: '05.12.2026',
+      condition: 'Davleniya, bogim ogriqlari',
+      status: 'uspeshno',
+      logistNote: 'Mijozga yetkazildi va to‘liq qabul qilindi',
+      weekKey,
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: 'ord_seed_2',
+      operatorId: 'op_1',
+      operatorUid: 'demo_op_1',
+      operatorName: 'Sardor Sobirov',
+      company: DEFAULT_COMPANY,
+      product: DEFAULT_PRODUCT,
+      specialist: DEFAULT_SPECIALIST,
+      clientName: 'Rahimov Alisher',
+      phone: '905124488',
+      region: 'Samarqand',
+      district: 'Urgut',
+      landmark: 'Markaziy bozor yonida',
+      quantity: 2,
+      unitPrice: DEFAULT_UNIT_PRICE,
+      totalAmount: DEFAULT_UNIT_PRICE * 2,
+      deliveryDate: deliveryToday,
+      condition: 'Bel og‘rig‘i, bo‘g‘imlar',
+      status: 'uspeshno',
+      logistNote: 'Qabul qilib olindi',
+      weekKey,
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: 'ord_seed_3',
+      operatorId: 'op_1',
+      operatorUid: 'demo_op_1',
+      operatorName: 'Sardor Sobirov',
+      company: DEFAULT_COMPANY,
+      product: DEFAULT_PRODUCT,
+      specialist: DEFAULT_SPECIALIST,
+      clientName: 'Karimova Gulbahor',
+      phone: '934561122',
+      region: 'Toshkent viloyati',
+      district: 'Chirchiq',
+      landmark: '3-mikrorayon 14-uy',
+      quantity: 1,
+      unitPrice: DEFAULT_UNIT_PRICE,
+      totalAmount: DEFAULT_UNIT_PRICE,
+      deliveryDate: deliveryToday,
+      condition: 'Qon bosimi, uyqusizlik',
+      status: 'yolda',
+      weekKey,
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: 'ord_seed_4',
+      operatorId: 'op_1',
+      operatorUid: 'demo_op_1',
+      operatorName: 'Sardor Sobirov',
+      company: DEFAULT_COMPANY,
+      product: DEFAULT_PRODUCT,
+      specialist: DEFAULT_SPECIALIST,
+      clientName: 'Tursunov Baxtiyor',
+      phone: '978902233',
+      region: 'Farg‘ona',
+      district: 'Marg‘ilon',
+      landmark: 'Atlas markazi ro‘parasi',
+      quantity: 1,
+      unitPrice: DEFAULT_UNIT_PRICE,
+      totalAmount: DEFAULT_UNIT_PRICE,
+      deliveryDate: deliveryToday,
+      condition: 'Tizza og‘rig‘i',
+      status: 'ndz',
+      logistNote: '2 marta qo‘ng‘iroq qilindi, javob bermadi',
+      weekKey,
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: 'ord_seed_5',
+      operatorId: 'op_2',
+      operatorUid: 'demo_op_2',
+      operatorName: 'Azizbek Karimov',
+      company: DEFAULT_COMPANY,
+      product: DEFAULT_PRODUCT,
+      specialist: 'Azizbek Karimov',
+      clientName: 'Xamidov Shavkat',
+      phone: '991234567',
+      region: 'Toshkent shahri',
+      district: 'Chilonzor',
+      landmark: 'Novza metro yonida',
+      quantity: 4,
+      unitPrice: DEFAULT_UNIT_PRICE,
+      totalAmount: DEFAULT_UNIT_PRICE * 4,
+      deliveryDate: deliveryToday,
+      condition: 'Bo‘g‘im og‘riqlari',
+      status: 'uspeshno',
+      logistNote: 'Topshirildi',
+      weekKey,
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: 'ord_seed_6',
+      operatorId: 'op_3',
+      operatorUid: 'demo_op_3',
+      operatorName: 'Dilshod Tursunov',
+      company: DEFAULT_COMPANY,
+      product: DEFAULT_PRODUCT,
+      specialist: 'Dilshod Tursunov',
+      clientName: 'Nazarova Dilnoza',
+      phone: '943219900',
+      region: 'Andijon',
+      district: 'Asaka',
+      landmark: 'Shifoxona ko‘chasi 12',
+      quantity: 2,
+      unitPrice: DEFAULT_UNIT_PRICE,
+      totalAmount: DEFAULT_UNIT_PRICE * 2,
+      deliveryDate: deliveryToday,
+      condition: 'Davleniya, bosh og‘rig‘i',
+      status: 'uspeshno',
+      weekKey,
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: 'ord_seed_7',
+      operatorId: 'op_4',
+      operatorUid: 'demo_op_4',
+      operatorName: 'Madina Alimova',
+      company: DEFAULT_COMPANY,
+      product: DEFAULT_PRODUCT,
+      specialist: 'Madina Alimova',
+      clientName: 'Ismoilov Rustam',
+      phone: '917778899',
+      region: 'Buxoro',
+      district: 'G‘ijduvon',
+      landmark: 'Markaziy apteka yonida',
+      quantity: 3,
+      unitPrice: DEFAULT_UNIT_PRICE,
+      totalAmount: DEFAULT_UNIT_PRICE * 3,
+      deliveryDate: deliveryToday,
+      condition: 'Umurtqa churrasi',
+      status: 'uspeshno',
+      weekKey,
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: 'ord_seed_8',
+      operatorId: 'op_5',
+      operatorUid: 'demo_op_5',
+      operatorName: 'Jasur Rakhimov',
+      company: DEFAULT_COMPANY,
+      product: DEFAULT_PRODUCT,
+      specialist: 'Jasur Rakhimov',
+      clientName: 'Olimov Sirojiddin',
+      phone: '901112244',
+      region: 'Namangan',
+      district: 'Chortoq',
+      landmark: '18-maktab oldida',
+      quantity: 1,
+      unitPrice: DEFAULT_UNIT_PRICE,
+      totalAmount: DEFAULT_UNIT_PRICE,
+      deliveryDate: deliveryToday,
+      condition: 'Bo‘g‘im shamollashi',
+      status: 'atkaz',
+      logistNote: 'Mijoz keyinroq olishini aytib rad etdi',
+      weekKey,
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: 'ord_seed_9',
+      operatorId: 'op_1',
+      operatorUid: 'demo_op_1',
+      operatorName: 'Sardor Sobirov',
+      company: DEFAULT_COMPANY,
+      product: DEFAULT_PRODUCT,
+      specialist: DEFAULT_SPECIALIST,
+      clientName: 'Murodov Jasurbek',
+      phone: '908887766',
+      region: 'Navoiy',
+      district: 'Karmana',
+      landmark: 'Markaziy bekat yonida',
+      quantity: 1,
+      unitPrice: DEFAULT_UNIT_PRICE,
+      totalAmount: DEFAULT_UNIT_PRICE,
+      deliveryDate: deliveryToday,
+      condition: 'Bo‘g‘im og‘riqlari',
+      status: 'zakas',
+      weekKey,
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+  ];
+
+  // Create 20 operators with realistic initial kassa and targets
+  const presetStats: Record<number, { acceptedQty: number; pendingQty: number; totalCount: number }> = {
+    1: { acceptedQty: 3, pendingQty: 1, totalCount: 4 },
+    2: { acceptedQty: 4, pendingQty: 1, totalCount: 5 },
+    3: { acceptedQty: 2, pendingQty: 2, totalCount: 4 },
+    4: { acceptedQty: 3, pendingQty: 0, totalCount: 3 },
+    5: { acceptedQty: 2, pendingQty: 1, totalCount: 4 },
+    6: { acceptedQty: 2, pendingQty: 1, totalCount: 3 },
+    7: { acceptedQty: 1, pendingQty: 2, totalCount: 3 },
+    8: { acceptedQty: 2, pendingQty: 0, totalCount: 2 },
+    9: { acceptedQty: 1, pendingQty: 1, totalCount: 2 },
+    10: { acceptedQty: 1, pendingQty: 1, totalCount: 3 },
+  };
+
+  const operators: OperatorProfile[] = OPERATOR_NAMES.map((name, index) => {
+    const slotNumber = index + 1;
+    const id = `op_${slotNumber}`;
+    const preset = presetStats[slotNumber];
+    const opOrders = orders.filter((o) => o.operatorId === id);
+
+    // For operators 1-5 we compute directly from their orders if present, else from preset
+    const acceptedKassa =
+      opOrders.length > 0
+        ? opOrders.filter((o) => o.status === 'uspeshno').reduce((s, o) => s + o.totalAmount, 0)
+        : (preset?.acceptedQty ?? (slotNumber % 2 === 0 ? 1 : 0)) * DEFAULT_UNIT_PRICE;
+    const pendingKassa =
+      opOrders.length > 0
+        ? opOrders
+            .filter((o) => o.status === 'zakas' || o.status === 'yolda')
+            .reduce((s, o) => s + o.totalAmount, 0)
+        : (preset?.pendingQty ?? 1) * DEFAULT_UNIT_PRICE;
+    const ordersCount =
+      opOrders.length > 0 ? opOrders.length : preset?.totalCount ?? (slotNumber % 2 === 0 ? 2 : 1);
+    const acceptedCount =
+      opOrders.length > 0
+        ? opOrders.filter((o) => o.status === 'uspeshno').length
+        : preset?.acceptedQty ?? (slotNumber % 2 === 0 ? 1 : 0);
+
+    return {
+      id,
+      name,
+      slotNumber,
+      weeklyTarget: slotNumber <= 5 ? 10_000_000 : 8_000_000,
+      acceptedKassa,
+      pendingKassa,
+      ordersCount,
+      acceptedCount,
+      ownerUid: `demo_op_${slotNumber}`,
+      updatedAt: isoNow,
+    };
+  });
+
+  const notifications: StatusNotification[] = [
+    {
+      id: 'notif_seed_1',
+      orderId: 'ord_seed_1',
+      operatorId: 'op_1',
+      operatorUid: 'demo_op_1',
+      clientName: 'Достов Елбек',
+      previousStatus: 'yolda',
+      newStatus: 'uspeshno',
+      message: 'Достов Елбек buyurtmasi "Uspeshno (Qabul qilib olingan)" statusiga o‘tkazildi',
+      isRead: false,
+      createdAt: isoNow,
+    },
+    {
+      id: 'notif_seed_2',
+      orderId: 'ord_seed_4',
+      operatorId: 'op_1',
+      operatorUid: 'demo_op_1',
+      clientName: 'Tursunov Baxtiyor',
+      previousStatus: 'yolda',
+      newStatus: 'ndz',
+      message: 'Tursunov Baxtiyor buyurtmasi "NDZ" statusiga o‘tkazildi (javob bermadi)',
+      isRead: false,
+      createdAt: isoNow,
+    },
+  ];
+
+  const chatMessages: ProblemChatMessage[] = [
+    {
+      id: 'chat_seed_1',
+      senderUid: 'demo_op_1',
+      senderName: 'Sardor Sobirov',
+      senderRole: 'operator',
+      senderOperatorId: 'op_1',
+      text: 'Tursunov Baxtiyor zakasi bo‘yicha mijoz kechqurun 18:00 dan keyin qo‘ng‘iroq qiling dedi, iltimos kuryerga yetkazib qo‘ying.',
+      messageType: 'issue',
+      issueStatus: 'open',
+      orderId: 'ord_seed_4',
+      orderSummary: 'Tursunov Baxtiyor · 978902233 · Farg‘ona, Marg‘ilon · NDZ',
+      createdAt: new Date(now.getTime() - 48 * 60 * 1000).toISOString(),
+      updatedAt: new Date(now.getTime() - 48 * 60 * 1000).toISOString(),
+    },
+    {
+      id: 'chat_seed_2',
+      senderUid: 'demo_logist',
+      senderName: 'Becall Logist',
+      senderRole: 'logist',
+      text: 'Qabul qilindi, Farg‘ona kuryeriga 18:15 ga qayta qo‘ng‘iroq belgilandi.',
+      messageType: 'text',
+      replyToId: 'chat_seed_1',
+      replyToSender: 'Sardor Sobirov',
+      replyToText: 'Tursunov Baxtiyor zakasi bo‘yicha mijoz kechqurun 18:00 dan keyin qo‘ng‘iroq qiling dedi...',
+      createdAt: new Date(now.getTime() - 32 * 60 * 1000).toISOString(),
+      updatedAt: new Date(now.getTime() - 32 * 60 * 1000).toISOString(),
+    },
+    {
+      id: 'chat_seed_3',
+      senderUid: 'demo_admin',
+      senderName: 'Becall Admin',
+      senderRole: 'admin',
+      text: 'Diqqat! Manzil yoki telefon raqamida muammo chiqqan barcha zakaslarni shu guruhga #zakas biriktirib yozing — logistlar tezkor ko‘rib chiqadi.',
+      messageType: 'issue',
+      issueStatus: 'open',
+      isPinned: true,
+      createdAt: new Date(now.getTime() - 14 * 60 * 1000).toISOString(),
+      updatedAt: new Date(now.getTime() - 14 * 60 * 1000).toISOString(),
+    },
+  ];
+
+  return { operators, orders, notifications, chatMessages };
+}

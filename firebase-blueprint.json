@@ -1,0 +1,182 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated team member account and role assignment",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "loginName": { "type": "string", "maxLength": 64 },
+        "authMethod": { "type": "string", "enum": ["google", "password"] },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "logist", "operator"] },
+        "operatorId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "OperatorProfile": {
+      "title": "OperatorProfile",
+      "description": "Sales operator slot (1-20) with weekly kassa target and aggregated non-PII metrics for leaderboard",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "slotNumber": { "type": "integer" },
+        "weeklyTarget": { "type": "number" },
+        "acceptedKassa": { "type": "number" },
+        "pendingKassa": { "type": "number" },
+        "ordersCount": { "type": "integer" },
+        "acceptedCount": { "type": "integer" },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "slotNumber", "weeklyTarget", "acceptedKassa", "pendingKassa", "ordersCount", "acceptedCount", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Becall customer order created by an operator and status-managed by logist",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "operatorId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "operatorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "operatorName": { "type": "string", "maxLength": 120 },
+        "company": { "type": "string", "maxLength": 80 },
+        "product": { "type": "string", "maxLength": 120 },
+        "specialist": { "type": "string", "maxLength": 120 },
+        "clientName": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "region": { "type": "string", "maxLength": 80 },
+        "district": { "type": "string", "maxLength": 80 },
+        "landmark": { "type": "string", "maxLength": 200 },
+        "quantity": { "type": "integer" },
+        "unitPrice": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "deliveryDate": { "type": "string", "maxLength": 20 },
+        "condition": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["zakas", "yolda", "uspeshno", "atkaz", "ndz"] },
+        "logistNote": { "type": "string", "maxLength": 240 },
+        "weekKey": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "operatorId",
+        "operatorUid",
+        "operatorName",
+        "company",
+        "product",
+        "specialist",
+        "clientName",
+        "phone",
+        "region",
+        "district",
+        "landmark",
+        "quantity",
+        "unitPrice",
+        "totalAmount",
+        "deliveryDate",
+        "condition",
+        "status",
+        "weekKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StatusNotification": {
+      "title": "StatusNotification",
+      "description": "Notification sent to an operator when logist updates an order status",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "operatorId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "operatorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientName": { "type": "string", "maxLength": 160 },
+        "previousStatus": { "type": "string", "enum": ["zakas", "yolda", "uspeshno", "atkaz", "ndz"] },
+        "newStatus": { "type": "string", "enum": ["zakas", "yolda", "uspeshno", "atkaz", "ndz"] },
+        "message": { "type": "string", "maxLength": 240 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "operatorId",
+        "operatorUid",
+        "clientName",
+        "previousStatus",
+        "newStatus",
+        "message",
+        "isRead",
+        "createdAt"
+      ]
+    },
+    "TeamSettings": {
+      "title": "TeamSettings",
+      "description": "Shared company-wide weekly sales target settings managed by admin",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teamWeeklyTarget": { "type": "number" },
+        "updatedByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "teamWeeklyTarget", "updatedByUid", "updatedAt"]
+    },
+    "ProblemChatMessage": {
+      "title": "ProblemChatMessage",
+      "description": "Team-wide Telegram-style group chat message for reporting and resolving order issues",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "senderRole": { "type": "string", "enum": ["admin", "logist", "operator"] },
+        "senderOperatorId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "text": { "type": "string", "maxLength": 2000 },
+        "messageType": { "type": "string", "enum": ["text", "issue"] },
+        "issueStatus": { "type": "string", "enum": ["open", "resolved"] },
+        "isPinned": { "type": "boolean" },
+        "replyToId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "replyToSender": { "type": "string", "maxLength": 120 },
+        "replyToText": { "type": "string", "maxLength": 200 },
+        "orderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderSummary": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "senderUid", "senderName", "senderRole", "text", "messageType", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Team member role mapping and profile"
+    },
+    "/operators/{operatorId}": {
+      "schema": { "$ref": "#/entities/OperatorProfile" },
+      "description": "20 operator slots with weekly targets and aggregated kassa totals"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders entered by operators and status-updated by logist"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/StatusNotification" },
+      "description": "New status alerts delivered to operators when logist changes order status"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/TeamSettings" },
+      "description": "Company-wide weekly sales target settings editable only by admin"
+    },
+    "/chat_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ProblemChatMessage" },
+      "description": "Shared Telegram-style group chat accessible to all team roles (admin, logist, operator)"
+    }
+  }
+}

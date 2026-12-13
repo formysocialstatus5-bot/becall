@@ -1,0 +1,6 @@
+{
+  "name": "Becall — Sotuv va Logistika Tizimi",
+  "description": "Becall sotuv operatorlari, logist va admin uchun haftalik buyurtmalar, kassa tahlili, shanba 19:00 12% hisob-kitob va 20 ishchi reyting boshqaruv tizimi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

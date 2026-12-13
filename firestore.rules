@@ -1,0 +1,376 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isAuthenticated() && request.auth.token.email_verified == true;
+    }
+
+    function isProvisionedUser() {
+      return isAuthenticated() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isSignedIn() {
+      return isEmailVerified() || isProvisionedUser();
+    }
+
+    function isBootstrapAdmin() {
+      return isEmailVerified() && request.auth.token.email == 'aknazarovmarat5@gmail.com';
+    }
+
+    function userExists() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (isSignedIn() && userExists() && userDoc().role == 'admin');
+    }
+
+    function isLogist() {
+      return isSignedIn() && userExists() && userDoc().role == 'logist';
+    }
+
+    function isOperator() {
+      return isSignedIn() && userExists() && userDoc().role == 'operator';
+    }
+
+    function isTeamMember() {
+      return isAdmin() || isLogist() || isOperator();
+    }
+
+    function isValidOrderStatus(status) {
+      return status in ['zakas', 'uspeshno', 'atkaz', 'ndz', 'yolda'];
+    }
+
+    function isValidRole(role) {
+      return role in ['admin', 'logist', 'operator'];
+    }
+
+    function isValidUserAccount(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'loginName', 'authMethod', 'displayName', 'role', 'operatorId', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && (!('loginName' in data) || (data.loginName is string && data.loginName.size() >= 1 && data.loginName.size() <= 64))
+        && (!('authMethod' in data) || data.authMethod in ['google', 'password'])
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && isValidRole(data.role)
+        && (!('operatorId' in data) || isValidId(data.operatorId))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOperatorProfile(data) {
+      return data.keys().hasAll(['id', 'name', 'slotNumber', 'weeklyTarget', 'acceptedKassa', 'pendingKassa', 'ordersCount', 'acceptedCount', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'name', 'slotNumber', 'weeklyTarget', 'acceptedKassa', 'pendingKassa', 'ordersCount', 'acceptedCount', 'ownerUid', 'updatedAt'])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.slotNumber is int && data.slotNumber >= 1 && data.slotNumber <= 20
+        && data.weeklyTarget is number && data.weeklyTarget >= 0 && data.weeklyTarget <= 10000000000
+        && data.acceptedKassa is number && data.acceptedKassa >= 0 && data.acceptedKassa <= 10000000000
+        && data.pendingKassa is number && data.pendingKassa >= 0 && data.pendingKassa <= 10000000000
+        && data.ordersCount is int && data.ordersCount >= 0 && data.ordersCount <= 100000
+        && data.acceptedCount is int && data.acceptedCount >= 0 && data.acceptedCount <= 100000
+        && (!('ownerUid' in data) || data.ownerUid == '' || isValidId(data.ownerUid))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'id', 'operatorId', 'operatorUid', 'operatorName', 'company', 'product',
+          'specialist', 'clientName', 'phone', 'region', 'district', 'landmark',
+          'quantity', 'unitPrice', 'totalAmount', 'deliveryDate', 'condition',
+          'status', 'weekKey', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'operatorId', 'operatorUid', 'operatorName', 'company', 'product',
+          'specialist', 'clientName', 'phone', 'region', 'district', 'landmark',
+          'quantity', 'unitPrice', 'totalAmount', 'deliveryDate', 'condition',
+          'status', 'logistNote', 'weekKey', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.operatorId)
+        && isValidId(data.operatorUid)
+        && data.operatorName is string && data.operatorName.size() >= 1 && data.operatorName.size() <= 120
+        && data.company is string && data.company.size() >= 1 && data.company.size() <= 80
+        && data.product is string && data.product.size() >= 1 && data.product.size() <= 120
+        && data.specialist is string && data.specialist.size() >= 1 && data.specialist.size() <= 120
+        && data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 160
+        && data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 32
+        && data.region is string && data.region.size() >= 1 && data.region.size() <= 80
+        && data.district is string && data.district.size() >= 1 && data.district.size() <= 80
+        && data.landmark is string && data.landmark.size() >= 1 && data.landmark.size() <= 200
+        && data.quantity is int && data.quantity >= 1 && data.quantity <= 1000
+        && data.unitPrice is number && data.unitPrice >= 0 && data.unitPrice <= 1000000000
+        && data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 10000000000
+        && data.deliveryDate is string && data.deliveryDate.size() >= 4 && data.deliveryDate.size() <= 20
+        && data.condition is string && data.condition.size() <= 300
+        && isValidOrderStatus(data.status)
+        && (!('logistNote' in data) || (data.logistNote is string && data.logistNote.size() <= 240))
+        && data.weekKey is string && data.weekKey.size() >= 4 && data.weekKey.size() <= 32
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll([
+          'id', 'orderId', 'operatorId', 'operatorUid', 'clientName',
+          'previousStatus', 'newStatus', 'message', 'isRead', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'orderId', 'operatorId', 'operatorUid', 'clientName',
+          'previousStatus', 'newStatus', 'message', 'isRead', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.orderId)
+        && isValidId(data.operatorId)
+        && isValidId(data.operatorUid)
+        && data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 160
+        && isValidOrderStatus(data.previousStatus)
+        && isValidOrderStatus(data.newStatus)
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 240
+        && data.isRead is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTeamSettings(data) {
+      return data.keys().hasAll(['id', 'teamWeeklyTarget', 'updatedByUid', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'teamWeeklyTarget', 'updatedByUid', 'updatedAt'])
+        && isValidId(data.id)
+        && data.teamWeeklyTarget is number && data.teamWeeklyTarget >= 0 && data.teamWeeklyTarget <= 100000000000
+        && isValidId(data.updatedByUid)
+        && data.updatedByUid == request.auth.uid
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll([
+          'id', 'senderUid', 'senderName', 'senderRole',
+          'text', 'messageType', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'senderUid', 'senderName', 'senderRole', 'senderOperatorId',
+          'text', 'messageType', 'issueStatus', 'isPinned',
+          'replyToId', 'replyToSender', 'replyToText',
+          'orderId', 'orderSummary', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.senderUid)
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 120
+        && isValidRole(data.senderRole)
+        && (!('senderOperatorId' in data) || isValidId(data.senderOperatorId))
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 2000
+        && data.messageType in ['text', 'issue']
+        && (!('issueStatus' in data) || data.issueStatus in ['open', 'resolved'])
+        && (!('isPinned' in data) || data.isPinned is bool)
+        && (!('replyToId' in data) || isValidId(data.replyToId))
+        && (!('replyToSender' in data) || (data.replyToSender is string && data.replyToSender.size() >= 1 && data.replyToSender.size() <= 120))
+        && (!('replyToText' in data) || (data.replyToText is string && data.replyToText.size() >= 1 && data.replyToText.size() <= 200))
+        && (!('orderId' in data) || isValidId(data.orderId))
+        && (!('orderSummary' in data) || (data.orderSummary is string && data.orderSummary.size() >= 1 && data.orderSummary.size() <= 200))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{uid} {
+      allow get: if isAuthenticated() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAuthenticated()
+        && isValidId(uid)
+        && isValidUserAccount(incoming())
+        && incoming().uid == uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (isEmailVerified() && request.auth.uid == uid && incoming().email == request.auth.token.email && incoming().role == 'operator')
+        );
+      allow update: if isAuthenticated()
+        && isValidId(uid)
+        && isValidUserAccount(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'operatorId', 'displayName', 'loginName', 'updatedAt']))
+          || (isEmailVerified() && request.auth.uid == uid && incoming().role == existing().role && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'operatorId', 'updatedAt']))
+        );
+      allow delete: if isAuthenticated() && isValidId(uid) && isAdmin() && uid != request.auth.uid;
+    }
+
+    match /operators/{operatorId} {
+      allow get: if isValidId(operatorId) && isTeamMember();
+      allow list: if isTeamMember();
+      allow create: if isSignedIn()
+        && isValidId(operatorId)
+        && isValidOperatorProfile(incoming())
+        && incoming().id == operatorId
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isSignedIn()
+        && isValidId(operatorId)
+        && isValidOperatorProfile(incoming())
+        && incoming().id == existing().id
+        && incoming().slotNumber == existing().slotNumber
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'weeklyTarget', 'acceptedKassa', 'pendingKassa', 'ordersCount', 'acceptedCount', 'ownerUid', 'updatedAt']))
+          || (isLogist() && incoming().diff(existing()).affectedKeys().hasOnly(['acceptedKassa', 'pendingKassa', 'ordersCount', 'acceptedCount', 'updatedAt']))
+          || (isOperator() && userDoc().operatorId == operatorId && incoming().diff(existing()).affectedKeys().hasOnly(['pendingKassa', 'ordersCount', 'ownerUid', 'updatedAt']))
+        );
+      allow delete: if isValidId(operatorId) && isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && (isAdmin() || isLogist() || existing().operatorUid == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || isLogist() || resource.data.operatorUid == request.auth.uid);
+      allow create: if isSignedIn()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().id == orderId
+        && (isAdmin() || incoming().status == 'zakas')
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/operators/$(incoming().operatorId))
+        && (
+          isAdmin()
+          || (isOperator() && incoming().operatorUid == request.auth.uid)
+        );
+      allow update: if isSignedIn()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().id == existing().id
+        && incoming().operatorId == existing().operatorId
+        && incoming().operatorUid == existing().operatorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'logistNote', 'company', 'product', 'specialist', 'clientName', 'phone', 'region', 'district', 'landmark', 'quantity', 'unitPrice', 'totalAmount', 'deliveryDate', 'condition', 'updatedAt']))
+          || (isLogist() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'logistNote', 'updatedAt']))
+          || (
+            isOperator()
+            && existing().operatorUid == request.auth.uid
+            && existing().status == 'zakas'
+            && incoming().status == 'zakas'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'company', 'product', 'specialist', 'clientName', 'phone', 'region', 'district',
+              'landmark', 'quantity', 'unitPrice', 'totalAmount',
+              'deliveryDate', 'condition', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isSignedIn()
+        && isValidId(orderId)
+        && (
+          isAdmin()
+          || (isOperator() && existing().operatorUid == request.auth.uid && existing().status == 'zakas')
+        );
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() && isValidId(notificationId) && (isAdmin() || isLogist() || existing().operatorUid == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || isLogist() || resource.data.operatorUid == request.auth.uid);
+      allow create: if isSignedIn()
+        && isValidId(notificationId)
+        && isValidNotification(incoming())
+        && incoming().id == notificationId
+        && incoming().isRead == false
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/orders/$(incoming().orderId))
+        && (isLogist() || isAdmin());
+      allow update: if isSignedIn()
+        && isValidId(notificationId)
+        && isValidNotification(incoming())
+        && incoming().id == existing().id
+        && incoming().orderId == existing().orderId
+        && incoming().operatorId == existing().operatorId
+        && incoming().operatorUid == existing().operatorUid
+        && incoming().createdAt == existing().createdAt
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['isRead']))
+          || (isOperator() && existing().operatorUid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['isRead']))
+        );
+      allow delete: if isValidId(notificationId) && isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow get: if isSignedIn() && isValidId(settingId) && settingId == 'team' && isTeamMember();
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidId(settingId)
+        && settingId == 'team'
+        && isValidTeamSettings(incoming())
+        && incoming().id == settingId
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isSignedIn()
+        && isValidId(settingId)
+        && settingId == 'team'
+        && isValidTeamSettings(incoming())
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['teamWeeklyTarget', 'updatedByUid', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isSignedIn() && isValidId(settingId) && settingId == 'team' && isAdmin();
+    }
+
+    match /chat_messages/{messageId} {
+      allow get: if isSignedIn() && isValidId(messageId) && isTeamMember();
+      allow list: if isSignedIn() && isTeamMember();
+      allow create: if isSignedIn()
+        && isValidId(messageId)
+        && isTeamMember()
+        && isValidChatMessage(incoming())
+        && incoming().id == messageId
+        && incoming().senderUid == request.auth.uid
+        && (
+          (!userExists() && isBootstrapAdmin() && incoming().senderRole == 'admin')
+          || (userExists() && incoming().senderRole == userDoc().role)
+        )
+        && (!('isPinned' in incoming()) || incoming().isPinned == false || isAdmin() || isLogist())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(messageId)
+        && isTeamMember()
+        && isValidChatMessage(incoming())
+        && incoming().id == existing().id
+        && incoming().senderUid == existing().senderUid
+        && incoming().senderName == existing().senderName
+        && incoming().senderRole == existing().senderRole
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          ((isAdmin() || isLogist()) && incoming().diff(existing()).affectedKeys().hasOnly(['issueStatus', 'isPinned', 'updatedAt']))
+          || (existing().senderUid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['issueStatus', 'updatedAt']))
+        );
+      allow delete: if isSignedIn()
+        && isValidId(messageId)
+        && (isAdmin() || existing().senderUid == request.auth.uid);
+    }
+  }
+}
